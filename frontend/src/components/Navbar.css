@@ -1,9 +1,10 @@
 nav {
-    background-color: #098d97;
+    background-color: #000000;
     padding: 1rem;
 }
 
 nav a {
+    font-family: Arial, sans-serif;
     color: white;
     text-decoration: none;
     margin-right: 1rem;

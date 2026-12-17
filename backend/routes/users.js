@@ -20,6 +20,12 @@ router.post('/register', singleUpload('profilkep', {
     maxSize: 2 * 1024 * 1024,
     allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp']
 }), userController.create); // Új felhasználó regisztrálása
+router.post('/update', authenticateToken, singleUpload('profilkep', {
+    folder: 'images',
+    prefix: 'profil',
+    maxSize: 2 * 1024 * 1024,
+    allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp']
+}), userController.update); // Felhasználó frissítése
 
 router.post('/', userController.create); // Új felhasználó hozzáadása
 router.post('/login', userController.login); // Login

@@ -7,14 +7,18 @@ export default function RegForm() {
         password: '',
         confirmPassword: '',
         name: '',
-        phone: '',
-        profileimage: ''
+        phone: ''
     });
+    const [profileImage, setProfileImage] = useState(null);
     const [error, setError] = useState(null);
     const [message, setMessage] = useState(null);
 
     const handleChange = (e) => {
         setFormData({ ...formdata, [e.target.name]: e.target.value });
+    };
+
+    const handleProfileImageChange = (e) => {
+        setProfileImage(e.target.files?.[0] || null);
     };
 
     const handleSubmit = async (e) => {
@@ -24,19 +28,31 @@ export default function RegForm() {
             setMessage(null);
             return;
         }
+
+        const registrationData = new FormData();
+        registrationData.append('email', formdata.email);
+        registrationData.append('password', formdata.password);
+        registrationData.append('name', formdata.name);
+        registrationData.append('phone', formdata.phone);
+        if (profileImage) {
+            registrationData.append('profilkep', profileImage);
+        }
+
         try {
-            const response = await api.post('/users/', formdata); //backend route: /users/
+            const response = await api.post('/users/register', registrationData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
             console.log('Registration successful:', response.data);
             setMessage('Sikeres regisztráció');
             setError(null);
         } catch (error) {
             console.error('Registration failed:', error.response ? error.response.data : error.message);
-            if(error.response.status === 400) {
-                setError('Ez az email cím már létezik!');
+            if (error.response?.status === 400) {
+                setError(error.response.data?.error || 'A megadott adatok vagy a profilkép érvénytelen.');
                 setMessage(null);
                 return;
             }
-            setError('Sikertelen regisztráció'+error.response.error);
+            setError('Sikertelen regisztráció: ' + (error.response?.data?.error || error.message));
             setMessage(null);
         }
     };
@@ -67,7 +83,7 @@ export default function RegForm() {
                 </div>
                 <div className="form-group">
                     <label htmlFor="profileimage">Profilkép:</label>
-                    <input type="file" id="profileimage" name="profileimage" accept="image/*" onChange={handleChange} />
+                    <input type="file" id="profileimage" name="profilkep" accept="image/jpeg,image/png,image/webp" onChange={handleProfileImageChange} />
                 </div>
                 <button type="submit">Regisztráció</button>
                 {error && <p style={{ color: 'red' }}>{error}</p>}

@@ -35,6 +35,8 @@ const UserController = {
     },
 
 
+
+
     //profil lekérése
     async getProfile(req, res) {
         const userId = req.user.id; // A felhasználó ID-ja a tokenből
@@ -52,11 +54,44 @@ const UserController = {
         }
     },
 
+    //felhasznalo frissitese id alapján // jelszot nem kell frssiteni
+    async update(req, res) {
+        const userId = req.user.id;
+        const { email, name, phone } = req.body;
+        const profileImagePath = req.file ? `/images/${req.file.filename}` : null;
+
+        if (typeof email !== 'string' || !email.trim() || typeof name !== 'string' || !name.trim()) {
+            return res.status(400).json({ error: 'A név és az email megadása kötelező.' });
+        }
+        if (phone !== undefined && typeof phone !== 'string') {
+            return res.status(400).json({ error: 'Érvénytelen telefonszám.' });
+        }
+
+        try {
+            const isUpdated = await userModel.update(userId, {
+                email: email.trim(),
+                name: name.trim(),
+                phone: phone ? phone.trim() : '',
+                profileimage: profileImagePath
+            });
+            if (isUpdated) {
+                res.json({ message: 'Felhasználó frissítve', profileimage: profileImagePath });
+            } else {
+                res.status(404).json({ error: 'Nincs ilyen felhasználó' });
+            }
+        } catch (error) {
+            if (error.code === 'ER_DUP_ENTRY') {
+                return res.status(400).json({ error: 'Ez az email cím már létezik.' });
+            }
+            console.error('Error updating user:', error);
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
+    },
+
     // Új felhasználó hozzáadása
     async create(req, res) {
-        //Multer middleware által feltöltött fájl elérési útja
-        const { email, password, name, phone, profileimage } = req.body;
-        const profileImagePath = req.file ? req.file.path : null; // Ellenőrizzük, hogy van-e feltöltött fájl
+        const { email, password, name, phone } = req.body;
+        const profileimage = req.file ? `/images/${req.file.filename}` : null;
         const hashedPassword = await bcrypt.hash(password, 10); // Jelszó hash-elése 60 charakter hosszúra
         try {
             const newUser = await userModel.create({ email, password: hashedPassword, name, phone, profileimage });

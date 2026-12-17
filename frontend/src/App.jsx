@@ -9,7 +9,8 @@ import Footer from './components/Footer'
 import MultiForm from './components/MultiForm'
 import AdminPage from './components/AdminPage'
 import TestForm from './components/TestForm'
-import {BrowserRouter as Router, Routes, Route} from 'react-router-dom'
+import Profile from './components/Profile'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 
 function App() {
   return (
@@ -24,6 +25,8 @@ function App() {
           <Route path="/multi-form" element={<MultiForm />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/test" element={<TestForm />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/kijelentkezes" element={<Home />} />
         </Routes>
         <Footer />
       </Router>
